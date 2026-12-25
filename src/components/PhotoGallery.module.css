@@ -1,0 +1,25 @@
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.photo {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: white;
+  border: 2px solid var(--field-border);
+  border-radius: 16px;
+  cursor: pointer;
+}
+.photo:hover { border-color: var(--orange-700); }
+.image { display: block; width: 100%; max-height: 32rem; object-fit: contain; background: var(--orange-50); }
+.missing { padding: 2rem 1rem; color: var(--text-soft); }
+.caption {
+  margin-top: auto;
+  padding: 0.6rem;
+  color: var(--orange-800);
+  font-weight: 700;
+  text-align: center;
+}
+
+.viewer { overflow: auto; max-height: 68dvh; border-radius: 12px; background: var(--orange-50); }
+.fit { display: block; max-width: 100%; max-height: 68dvh; margin: 0 auto; }
+.large { display: block; width: 220%; max-width: 2400px; }

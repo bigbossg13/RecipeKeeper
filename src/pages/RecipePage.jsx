@@ -1,24 +1,33 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import CardPhoto from '../components/CardPhoto'
+import Dialog from '../components/Dialog'
+import PhotoGallery from '../components/PhotoGallery'
+import ShareDialog from '../components/ShareDialog'
+import { useFamily } from '../hooks/useFamily'
 import { useRecipes } from '../hooks/useRecipes'
+import { useScale } from '../hooks/useScale'
+import { useShopping } from '../hooks/useShopping'
+import { useTicks } from '../hooks/useTicks'
 import { useToast } from '../hooks/useToast'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { CATEGORY_META } from '../data/sampleRecipes'
-import { formatDate, splitSteps } from '../lib/recipeText'
+import { getPhoto } from '../lib/photos'
+import { countOf, formatDate, splitSteps } from '../lib/recipeText'
+import { canScale } from '../lib/scale'
+import { openShareMenu, recipeText } from '../lib/share'
 import styles from './RecipePage.module.css'
 
-// Ticks last until the browser tab is closed, in case the phone locks mid-recipe.
-const ticksKey = id => `recipekeeper_ticks_${id}`
-
-function loadTicks(id) {
-  try { return JSON.parse(sessionStorage.getItem(ticksKey(id))) || [] } catch { return [] }
-}
+const AMOUNTS = [[0.5, 'Half'], [1, 'As written'], [2, 'Double'], [3, 'Triple']]
 
 export default function RecipePage({ id }) {
   const navigate = useNavigate()
   const showToast = useToast()
-  const { recipes, getRecipeById, deleteRecipe, undoDelete } = useRecipes()
-  const [ticked, setTicked] = useState(() => loadTicks(id))
+  const { recipes, getRecipeById, updateRecipe, deleteRecipe, undoDelete } = useRecipes()
+  const [ticked, setTick, clearTicks] = useTicks(id)
+  const { factor, choose, scale } = useScale(id)
+  const [dialog, setDialog] = useState('')
+  const family = useFamily()
   const [brokenImage, setBrokenImage] = useState(false)
   const recipe = getRecipeById(id)
   usePageTitle(recipe ? recipe.title : 'Recipe not found')
@@ -42,13 +51,23 @@ export default function RecipePage({ id }) {
     ['Added', formatDate(recipe.createdAt)],
   ].filter(([, value]) => value)
 
-  function saveTicks(next) {
-    setTicked(next)
-    try { sessionStorage.setItem(ticksKey(id), JSON.stringify(next)) } catch { /* ticks just won't be remembered */ }
+  const ingredients = scale(recipe.ingredients)
+  const text = recipeText(recipe, ingredients)
+
+  function toggleFavorite() {
+    if (!updateRecipe(id, { favorite: !recipe.favorite })) {
+      showToast({ message: "That couldn't be saved because this browser's storage is full." })
+    }
+  }
+
+  async function handleSend() {
+    const photos = (await Promise.all(recipe.photos.map(p => getPhoto(p).catch(() => null)))).filter(Boolean)
+    if (!await openShareMenu({ title: recipe.title, text, photos })) setDialog('send')
   }
 
   function handleDelete() {
-    if (!confirm(`Delete “${recipe.title}”?`)) return
+    const question = family.code ? `Delete “${recipe.title}” for the whole family?` : `Delete “${recipe.title}”?`
+    if (!confirm(question)) return
     const index = recipes.indexOf(recipe)
     if (!deleteRecipe(recipe.id)) {
       showToast({ message: "That didn't work. The recipe was not deleted." })
@@ -78,35 +97,79 @@ export default function RecipePage({ id }) {
       </div>
 
       <div className={`container ${styles.body}`}>
+        <div className={`${styles.actions} no-print`}>
+          {steps.length > 0 && (
+            <Link to={`/cook/${id}`} className="btn btn-primary"><span aria-hidden="true">🍳</span> Start cooking</Link>
+          )}
+          <button type="button" className="btn btn-light" aria-pressed={recipe.favorite} onClick={toggleFavorite}>
+            <span className={styles.heart} aria-hidden="true">{recipe.favorite ? '♥' : '♡'}</span> Favorite
+          </button>
+          {ingredients.length > 0 && (
+            <button type="button" className="btn btn-light" onClick={() => setDialog('shopping')}>
+              <span aria-hidden="true">🛒</span> Shopping list
+            </button>
+          )}
+          <button type="button" className="btn btn-light" onClick={() => window.print()}>
+            <span aria-hidden="true">🖨️</span> Print
+          </button>
+          <button type="button" className="btn btn-light" onClick={handleSend}>
+            <span aria-hidden="true">✉️</span> Send
+          </button>
+        </div>
+
         <div className={styles.main}>
           {recipe.image && !brokenImage && (
-            <img src={recipe.image} alt="" className={styles.image} onError={() => setBrokenImage(true)} />
+            <img src={recipe.image} alt="" className={`${styles.image} no-print`} onError={() => setBrokenImage(true)} />
           )}
 
           {recipe.description && <p className={styles.description}>{recipe.description}</p>}
 
           {recipe.url && (
-            <a href={recipe.url} target="_blank" rel="noreferrer" className={`btn btn-light ${styles.original}`}>
+            <a href={recipe.url} target="_blank" rel="noreferrer" className={`btn btn-light no-print ${styles.original}`}>
               See the original website <span aria-hidden="true">↗</span>
             </a>
           )}
 
-          {recipe.ingredients.length > 0 && (
+          {recipe.photos.length > 0 && (
+            <section>
+              <div className={styles.sectionHead}><h2>Recipe card</h2></div>
+              <div className="no-print"><PhotoGallery photos={recipe.photos} title={recipe.title} /></div>
+              <div className={styles.printPhotos}>
+                {recipe.photos.map(p => <CardPhoto key={p} id={p} alt="" />)}
+              </div>
+            </section>
+          )}
+
+          {ingredients.length > 0 && (
             <section>
               <div className={styles.sectionHead}>
                 <h2>Ingredients</h2>
                 {ticked.length > 0 && (
-                  <button type="button" className={styles.clear} onClick={() => saveTicks([])}>Clear ticks</button>
+                  <button type="button" className={styles.clear} onClick={clearTicks}>Clear ticks</button>
                 )}
               </div>
-              <ul className={styles.ingredients}>
-                {recipe.ingredients.map((item, i) => (
+              {canScale(recipe.ingredients) && (
+                <fieldset className={`${styles.amounts} no-print`}>
+                  <legend>How much are you making?</legend>
+                  {AMOUNTS.map(([value, label]) => (
+                    <label key={value}>
+                      <input type="radio" name="amount" checked={factor === value} onChange={() => choose(value)} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <p role="status" className={styles.amountNote}>
+                {factor !== 1 && `Showing ${factor === 0.5 ? 'half' : factor === 2 ? 'double' : 'triple'} the amounts. Lines without a number, and amounts in the steps, haven't changed.`}
+              </p>
+              <ul className="check-list">
+                {ingredients.map((item, i) => (
                   <li key={i}>
-                    <label className={styles.ingredient}>
+                    <label>
                       <input
                         type="checkbox"
                         checked={ticked.includes(i)}
-                        onChange={e => saveTicks(e.target.checked ? [...ticked, i] : ticked.filter(t => t !== i))}
+                        onChange={e => setTick(i, e.target.checked)}
                       />
                       <span>{item}</span>
                     </label>
@@ -125,15 +188,15 @@ export default function RecipePage({ id }) {
             </section>
           )}
 
-          {!recipe.ingredients.length && !steps.length && (
-            <p>
+          {!recipe.ingredients.length && !steps.length && !recipe.photos.length && (
+            <p className="no-print">
               No ingredients or steps yet.{' '}
               <Link to={`/edit/${recipe.id}`} className={styles.inlineLink}>Add them</Link>
             </p>
           )}
         </div>
 
-        <aside className={styles.sidebar} aria-label="About this recipe">
+        <aside className={`${styles.sidebar} no-print`} aria-label="About this recipe">
           <div className="card">
             <h2 className={styles.asideTitle}>Details</h2>
             <dl className={styles.details}>
@@ -146,6 +209,56 @@ export default function RecipePage({ id }) {
           <button type="button" onClick={handleDelete} className="btn btn-danger">Delete recipe</button>
         </aside>
       </div>
+
+      {dialog === 'send' && (
+        <ShareDialog heading="Send this recipe" title={recipe.title} text={text} onClose={() => setDialog('')} />
+      )}
+      {dialog === 'shopping' && (
+        <ShoppingDialog recipe={recipe} ingredients={ingredients} onClose={() => setDialog('')} />
+      )}
     </>
+  )
+}
+
+function ShoppingDialog({ recipe, ingredients, onClose }) {
+  const navigate = useNavigate()
+  const showToast = useToast()
+  const { add } = useShopping()
+  const [chosen, setChosen] = useState([])
+  const all = chosen.length === ingredients.length
+
+  function handleAdd() {
+    const added = add(ingredients.filter((_, i) => chosen.includes(i)), recipe.title)
+    onClose()
+    showToast(added
+      ? { message: `${countOf(chosen.length, 'thing')} added to your shopping list.`, actionLabel: 'See the list', onAction: () => navigate('/shopping') }
+      : { message: "That couldn't be added because this browser's storage is full." })
+  }
+
+  return (
+    <Dialog title="What do you need to buy?" onClose={onClose}>
+      <div>
+        <button type="button" className="btn btn-light" onClick={() => setChosen(all ? [] : ingredients.map((_, i) => i))}>
+          {all ? 'Choose none' : 'Choose everything'}
+        </button>
+      </div>
+      <ul className="check-list choose-list">
+        {ingredients.map((item, i) => (
+          <li key={i}>
+            <label>
+              <input
+                type="checkbox"
+                checked={chosen.includes(i)}
+                onChange={e => setChosen(e.target.checked ? [...chosen, i] : chosen.filter(c => c !== i))}
+              />
+              <span>{item}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={`btn btn-primary ${styles.addToList}`} disabled={!chosen.length} onClick={handleAdd}>
+        {chosen.length ? `Add ${countOf(chosen.length, 'thing')} to my list` : 'Tap what you need'}
+      </button>
+    </Dialog>
   )
 }

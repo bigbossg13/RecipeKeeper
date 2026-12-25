@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CATEGORIES, CATEGORY_META, CUISINES, RECIPE_TYPES } from '../data/sampleRecipes'
 import { fetchRecipe } from '../lib/fetchRecipe'
+import PhotoPicker from './PhotoPicker'
 import { countOf, normalizeUrl, splitIngredients } from '../lib/recipeText'
 import styles from './RecipeForm.module.css'
 
 const EMPTY = {
   source: 'manual', url: '', title: '', category: '', cuisine: '', type: '',
-  ingredients: '', instructions: '', description: '', image: '', tags: '',
+  ingredients: '', instructions: '', description: '', image: '', tags: '', photos: [],
 }
 
 // The form works in plain text: ingredients and steps are typed one per line.
@@ -43,7 +44,7 @@ export default function RecipeForm({ recipe, draftKey, onSave, submitLabel, back
   const formRef = useRef(null)
   const lookupId = useRef(0)
 
-  const isDirty = Object.keys(EMPTY).some(key => key !== 'source' && form[key] !== initial[key])
+  const isDirty = Object.keys(EMPTY).some(key => key !== 'source' && String(form[key]) !== String(initial[key]))
 
   // Keep a draft while typing, so a wrong tap or a closed tab doesn't lose the recipe.
   useEffect(() => {
@@ -54,6 +55,8 @@ export default function RecipeForm({ recipe, draftKey, onSave, submitLabel, back
     setForm(prev => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: '' }))
   }
+
+  const setPhotos = change => setForm(prev => ({ ...prev, photos: change(prev.photos) }))
 
   function startOver() {
     storeDraft(draftKey, null)
@@ -219,6 +222,16 @@ export default function RecipeForm({ recipe, draftKey, onSave, submitLabel, back
             )}
           </Field>
           <p className={lookup.message ? styles.lookup : undefined} role="status">{lookup.message}</p>
+        </div>
+      )}
+
+      {(form.source === 'manual' || isEdit || form.photos.length > 0) && (
+        <div className={`card ${styles.photoCard}`}>
+          <h2>Photo of the recipe card <span className={styles.optional}>(optional)</span></h2>
+          <p className={styles.hint}>
+            Have it on paper? Take a picture, then just give it a name and a category. You don't have to type the rest.
+          </p>
+          <PhotoPicker photos={form.photos} onChange={setPhotos} />
         </div>
       )}
 

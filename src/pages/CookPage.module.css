@@ -1,0 +1,61 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 60rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+}
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.top h1 { font-size: 1.25rem; color: var(--orange-800); overflow-wrap: anywhere; min-width: 0; }
+.top a { flex-shrink: 0; }
+
+.content:focus { outline: none; }
+.content h2 { font-size: 1.6rem; color: var(--orange-800); margin-bottom: 0.75rem; }
+.step { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.4rem); line-height: 1.5; overflow-wrap: anywhere; }
+
+.ingredients { list-style: none; }
+.ingredients label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.3rem 0;
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.ingredients input { width: 30px; height: 30px; flex-shrink: 0; accent-color: var(--orange-700); }
+.ingredients span { min-width: 0; overflow-wrap: anywhere; }
+.ingredients input:checked + span { text-decoration: line-through; color: var(--text-soft); }
+
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--orange-800);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.more summary::-webkit-details-marker { display: none; }
+
+/* Always in reach at the bottom of the screen, however long the step is. */
+.bottom {
+  position: sticky;
+  bottom: 0;
+  margin: auto -1.25rem 0;
+  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  background: var(--cream);
+  border-top: 1px solid var(--orange-200);
+}
+.bottom p { margin-bottom: 0.5rem; color: var(--text-soft); text-align: center; }
+.buttons { display: grid; grid-template-columns: 1fr 1.6fr; gap: 0.75rem; }
+.buttons button { min-height: 72px; padding: 0.6rem; font-size: 1.35rem; white-space: nowrap; }
+
+@media (max-width: 360px) {
+  .top h1 { font-size: 1.05rem; }
+}

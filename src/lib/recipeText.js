@@ -63,6 +63,13 @@ export function formatDate(value) {
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
+// "today at 3:42 PM", or the date if it was another day.
+export function formatWhen(value) {
+  const date = new Date(value)
+  if (date.toDateString() !== new Date().toDateString()) return `on ${formatDate(value)}`
+  return `today at ${date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`
+}
+
 export function countOf(n, singular, plural = `${singular}s`) {
   return `${n} ${n === 1 ? singular : plural}`
 }

@@ -59,6 +59,8 @@
 
 .source { font-size: 0.9rem; color: var(--text-soft); margin-top: auto; }
 
+.favorite { margin-left: 0.5rem; color: var(--danger); font-size: 1.2rem; line-height: 1; }
+
 .meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .badge {

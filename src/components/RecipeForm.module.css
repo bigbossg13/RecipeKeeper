@@ -28,6 +28,9 @@
 
 .error { color: var(--danger); font-weight: 600; }
 
+.photoCard { display: flex; flex-direction: column; gap: 0.5rem; }
+.photoCard h2 { font-family: inherit; font-size: 1rem; }
+
 .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: end; }
 
 .notice {
