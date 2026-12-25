@@ -66,12 +66,11 @@ export default function RecipeListPage({ category }) {
     : 0
 
   function setParam(name, value) {
-    setParams(prev => {
-      const next = new URLSearchParams(prev)
-      if (value) next.set(name, value)
-      else next.delete(name)
-      return next
-    }, { replace: true })
+    // Read from the address itself: `params` is out of date when two changes come close together.
+    const next = new URLSearchParams(window.location.hash.split('?')[1])
+    if (value) next.set(name, value)
+    else next.delete(name)
+    setParams(next, { replace: true })
   }
 
   function handleSearch(value) {
