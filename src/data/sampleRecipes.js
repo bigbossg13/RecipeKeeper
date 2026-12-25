@@ -45,6 +45,14 @@ export const RECIPE_TYPES = [
   'Pie', 'Bread', 'Brownie', 'Fudge', 'Egg Dish', 'Meat', 'Seafood', 'Vegetarian', 'Vegan', 'Other',
 ]
 
+// Pictures shown on recipes that have no photo, so cards are easy to tell apart.
+export const TYPE_EMOJI = {
+  Soup: '🍲', Salad: '🥗', Sandwich: '🥪', Pasta: '🍝', Rice: '🍚', Stew: '🥘',
+  Casserole: '🥘', Baked: '🥧', Grilled: '🍖', Fried: '🍳', Raw: '🥒', Smoothie: '🥤',
+  Cake: '🍰', Cookie: '🍪', Pie: '🥧', Bread: '🍞', Brownie: '🍫', Fudge: '🍫',
+  'Egg Dish': '🍳', Meat: '🍖', Seafood: '🐟', Vegetarian: '🥕', Vegan: '🥦',
+}
+
 export const SAMPLE_RECIPES = [
   {
     id: '1',
@@ -68,7 +76,7 @@ export const SAMPLE_RECIPES = [
     cuisine: 'American',
     type: 'Egg Dish',
     source: 'url',
-    url: 'https://example.com/avocado-toast',
+    url: '',
     image: '',
     description: 'Creamy avocado on sourdough topped with a perfectly poached egg and chili flakes.',
     ingredients: ['2 slices sourdough', '1 avocado', '2 eggs', 'Lemon juice', 'Red chili flakes', 'Salt & pepper'],
@@ -98,7 +106,7 @@ export const SAMPLE_RECIPES = [
     cuisine: 'Italian',
     type: 'Salad',
     source: 'url',
-    url: 'https://example.com/caprese',
+    url: '',
     image: '',
     description: 'Fresh mozzarella, tomatoes, and basil drizzled with the best olive oil you own.',
     ingredients: ['Fresh mozzarella', 'Heirloom tomatoes', 'Fresh basil', 'Extra-virgin olive oil', 'Balsamic glaze', 'Sea salt'],
@@ -128,7 +136,7 @@ export const SAMPLE_RECIPES = [
     cuisine: 'Indian',
     type: 'Meat',
     source: 'url',
-    url: 'https://example.com/butter-chicken',
+    url: '',
     image: '',
     description: 'Creamy, aromatic tomato-butter sauce over tender marinated chicken.',
     ingredients: ['Chicken thighs', 'Yogurt', 'Garam masala', 'Cumin', 'Tomato puree', 'Heavy cream', 'Butter', 'Garlic', 'Ginger'],
@@ -158,7 +166,7 @@ export const SAMPLE_RECIPES = [
     cuisine: 'French',
     type: 'Cake',
     source: 'url',
-    url: 'https://example.com/lava-cake',
+    url: '',
     image: '',
     description: 'Warm chocolate exterior with a molten flowing center. Elegant yet achievable.',
     ingredients: ['Dark chocolate', 'Butter', '2 eggs', '2 yolks', '¼ cup flour', '¼ cup sugar', 'Cocoa powder'],
@@ -188,7 +196,7 @@ export const SAMPLE_RECIPES = [
     cuisine: 'Other',
     type: 'Vegan',
     source: 'url',
-    url: 'https://example.com/chickpeas',
+    url: '',
     image: '',
     description: 'Crunchy, spicy-sweet chickpeas that are impossibly addictive as a snack.',
     ingredients: ['2 cans chickpeas', '2 tbsp honey', '1 tbsp sriracha', '1 tbsp olive oil', 'Salt', 'Garlic powder'],

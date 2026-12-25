@@ -1,0 +1,39 @@
+.region {
+  position: fixed;
+  inset: auto 0 1rem;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 34rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  background: var(--text-dark);
+  color: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+
+.message { flex: 1 1 10rem; font-weight: 500; }
+
+.action,
+.close {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.action { background: var(--orange-200); color: var(--orange-900); }
+.close { background: transparent; color: white; text-decoration: underline; }
+.toast button:focus-visible { outline-color: white; }

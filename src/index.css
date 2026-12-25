@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
 
 * {
   margin: 0;
@@ -18,23 +18,35 @@
   --orange-800: #9a3412;
   --orange-900: #7c2d12;
   --cream: #fef9f0;
-  --warm-white: #fffaf5;
-  --warm-gray-100: #f5f5f4;
-  --warm-gray-400: #a8a29e;
-  --warm-gray-600: #57534e;
+  --text-soft: #57534e;
   --text-dark: #1c1917;
+  --field-border: #a16a4a;
+  --danger: #b91c1c;
+  --banner: linear-gradient(135deg, var(--orange-700) 0%, var(--orange-800) 100%);
+}
+
+/* Everything is sized in rem, so this makes the whole site larger and still
+   respects a bigger text size chosen in the browser. */
+html {
+  font-size: 112.5%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   font-family: 'Inter', sans-serif;
   background-color: var(--cream);
   color: var(--text-dark);
+  line-height: 1.5;
   min-height: 100vh;
 }
 
 h1, h2, h3 {
   font-family: 'Playfair Display', serif;
+  line-height: 1.25;
 }
+
+button, input, select, textarea { font: inherit; color: inherit; }
 
 #root {
   min-height: 100vh;
@@ -42,8 +54,111 @@ h1, h2, h3 {
   flex-direction: column;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--orange-50); }
-::-webkit-scrollbar-thumb { background: var(--orange-300); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--orange-500); }
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+main:focus { outline: none; }
+
+:focus-visible {
+  outline: 3px solid var(--orange-900);
+  outline-offset: 3px;
+}
+
+/* ── Shared pieces ── */
+
+/* One left edge for the menu, banners and content on every page. */
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.banner {
+  background: var(--banner);
+  color: white;
+  padding: 1.5rem 0;
+}
+.banner h1 { font-size: 2rem; overflow-wrap: anywhere; }
+.banner :focus-visible { outline-color: white; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: white;
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn:disabled { opacity: 0.7; cursor: default; }
+
+.btn-primary { background: var(--orange-700); color: white; }
+.btn-primary:hover:not(:disabled) { background: var(--orange-800); }
+
+.btn-light { background: white; color: var(--orange-800); border-color: var(--field-border); }
+.btn-light:hover:not(:disabled) { background: var(--orange-100); }
+
+.btn-danger { background: white; color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: #fef2f2; }
+
+.card {
+  background: white;
+  border: 1px solid var(--orange-200);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.message-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  text-align: center;
+}
+.message-page h1, .message-page h2 { color: var(--orange-800); }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 300;
+  padding: 0.75rem 1.25rem;
+  background: white;
+  color: var(--orange-800);
+  font-weight: 700;
+  border-radius: 0 0 12px 12px;
+}
+.skip-link:focus { top: 0; }
+
+@media (max-width: 640px) {
+  .banner { padding: 0.75rem 0 1.25rem; }
+  .banner h1 { font-size: 1.6rem; }
+  .card { padding: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

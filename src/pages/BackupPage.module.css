@@ -1,0 +1,13 @@
+.body {
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1.75rem;
+  padding-bottom: 4rem;
+}
+.section { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.section h2 { font-size: 1.4rem; color: var(--orange-800); }
+.last { color: var(--text-soft); }
+.message { font-weight: 600; }
+.message:empty { display: none; }

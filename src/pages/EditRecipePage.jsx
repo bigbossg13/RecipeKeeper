@@ -1,55 +1,48 @@
-import { useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useRecipes } from '../hooks/useRecipes'
-import RecipeForm, { recipeToForm } from '../components/RecipeForm'
-import styles from './AddRecipePage.module.css'
+import { useToast } from '../hooks/useToast'
+import { usePageTitle } from '../hooks/usePageTitle'
+import RecipeForm from '../components/RecipeForm'
 
-export default function EditRecipePage() {
-  const { id } = useParams()
+export default function EditRecipePage({ id }) {
   const navigate = useNavigate()
+  const showToast = useToast()
   const { getRecipeById, updateRecipe } = useRecipes()
-  const [saved, setSaved] = useState(false)
-
   const recipe = getRecipeById(id)
+  usePageTitle(recipe ? `Edit ${recipe.title}` : 'Recipe not found')
 
   if (!recipe) {
     return (
-      <div className={styles.successScreen}>
-        <p>Recipe not found.</p>
-        <Link to="/" className={styles.breadcrumb}>← Home</Link>
+      <div className="container message-page">
+        <h1>We couldn't find that recipe</h1>
+        <Link to="/recipes" className="btn btn-primary">See all recipes</Link>
       </div>
     )
   }
 
-  function handleSubmit(data) {
-    updateRecipe(id, data)
-    setSaved(true)
-    setTimeout(() => navigate(`/recipe/${id}`), 700)
-  }
-
-  if (saved) {
-    return (
-      <div className={styles.successScreen}>
-        <div className={styles.successIcon}>✅</div>
-        <h2>Recipe Updated!</h2>
-        <p>Taking you back now...</p>
-      </div>
-    )
+  function handleSave(changes) {
+    if (!updateRecipe(id, changes)) return false
+    navigate(`/recipe/${id}`, { replace: true })
+    showToast({ message: 'Your changes are saved.' })
+    return true
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <Link to={`/recipe/${id}`} className={styles.breadcrumb}>← Back to Recipe</Link>
-        <h1 className={styles.title}>Edit Recipe</h1>
+    <>
+      <div className="banner">
+        <div className="container">
+          <Link to={`/recipe/${id}`} className="back-link">← Back to recipe</Link>
+          <h1>Edit Recipe</h1>
+        </div>
       </div>
       <RecipeForm
-        initialValues={recipeToForm(recipe)}
-        onSubmit={handleSubmit}
-        submitLabel="Save Changes"
+        recipe={recipe}
+        draftKey={`recipekeeper_draft_${id}`}
+        onSave={handleSave}
+        submitLabel="Save changes"
         backTo={`/recipe/${id}`}
         isEdit
       />
-    </div>
+    </>
   )
 }

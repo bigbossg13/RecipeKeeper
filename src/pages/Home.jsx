@@ -1,79 +1,115 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { CATEGORIES, CATEGORY_META } from '../data/sampleRecipes'
 import { useRecipes } from '../hooks/useRecipes'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { countOf } from '../lib/recipeText'
+import { lastBackupDate, recipesNotBackedUp } from '../lib/storage'
 import styles from './Home.module.css'
 
 export default function Home() {
-  const { getRecipesByCategory } = useRecipes()
+  const { recipes } = useRecipes()
+  const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  usePageTitle('')
+
+  const unsaved = recipesNotBackedUp(recipes, lastBackupDate()).length
+
+  function handleSearch(e) {
+    e.preventDefault()
+    const q = search.trim()
+    navigate(q ? `/recipes?q=${encodeURIComponent(q)}` : '/recipes')
+  }
 
   return (
-    <div className={styles.home}>
-      <header className={styles.hero}>
-        <div className={styles.heroContent}>
-          <h1 className={styles.heroTitle}>Your Kitchen, Your Story</h1>
-          <p className={styles.heroSub}>
-            Save recipes from the web or preserve beloved family recipes —
-            all in one beautiful place.
-          </p>
-          <div className={styles.heroCtas}>
-            <Link to="/add" className={styles.ctaPrimary}>+ Add a Recipe</Link>
-            <Link to="/category/dinner" className={styles.ctaSecondary}>Browse Recipes</Link>
+    <>
+      <div className={`banner ${styles.hero}`}>
+        <div className={`container ${styles.heroRow}`}>
+          <div className={styles.heroContent}>
+            <h1 className={styles.heroTitle}>Your Kitchen, Your Story</h1>
+            <form className={styles.search} role="search" onSubmit={handleSearch}>
+              <label htmlFor="home-search">Find a recipe</label>
+              <div className={styles.searchRow}>
+                <input
+                  id="home-search"
+                  type="search"
+                  autoComplete="off"
+                  placeholder="Try “chicken”"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                />
+                <button type="submit" className="btn btn-light">Search</button>
+              </div>
+            </form>
+          </div>
+          <div className={styles.heroDecor} aria-hidden="true">
+            <span>🍳</span><span>🥗</span><span>🍰</span><span>🥘</span>
           </div>
         </div>
-        <div className={styles.heroDecor}>
-          <div className={styles.decor1}>🍳</div>
-          <div className={styles.decor2}>🥘</div>
-          <div className={styles.decor3}>🍰</div>
-          <div className={styles.decor4}>🥗</div>
-        </div>
-      </header>
+      </div>
 
-      <section className={styles.categories}>
-        <h2 className={styles.sectionTitle}>Browse by Category</h2>
-        <p className={styles.sectionSub}>Select a category to explore and sort your recipes</p>
-
+      <section className={`container ${styles.section}`}>
+        <h2 className={styles.sectionTitle}>Your recipes</h2>
         <div className={styles.categoryList}>
-          {CATEGORIES.map(cat => {
-            const meta = CATEGORY_META[cat]
-            const count = getRecipesByCategory(cat).length
-            return (
-              <Link key={cat} to={`/category/${cat}`} className={styles.categoryRow}>
-                <div className={styles.categoryLeft}>
-                  <span className={styles.categoryEmoji}>{meta.emoji}</span>
-                  <div className={styles.categoryInfo}>
-                    <span className={styles.categoryName}>{meta.label}</span>
-                    <span className={styles.categoryDesc}>{meta.description}</span>
-                  </div>
-                </div>
-                <div className={styles.categoryRight}>
-                  <span className={styles.recipeCount}>{count} {count === 1 ? 'recipe' : 'recipes'}</span>
-                  <svg className={styles.arrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M9 18l6-6-6-6"/>
-                  </svg>
-                </div>
-              </Link>
-            )
-          })}
+          {CATEGORIES.map(cat => (
+            <CategoryRow
+              key={cat}
+              to={`/category/${cat}`}
+              emoji={CATEGORY_META[cat].emoji}
+              name={CATEGORY_META[cat].label}
+              description={CATEGORY_META[cat].description}
+              count={recipes.filter(r => r.category === cat).length}
+            />
+          ))}
+          <CategoryRow to="/recipes" emoji="📖" name="All Recipes" description="Everything in one list" count={recipes.length} />
         </div>
       </section>
 
-      <section className={styles.addSection}>
-        <div className={styles.addCard}>
-          <div className={styles.addOption}>
-            <span className={styles.addOptionIcon}>🔗</span>
-            <h3>Save from the Web</h3>
-            <p>Paste a URL from your favorite food sites and we'll save it</p>
-            <Link to="/add?type=url" className={styles.addOptionBtn}>Add Web Recipe</Link>
+      <section className={`container ${styles.section}`}>
+        <h2 className={styles.sectionTitle}>Add a recipe</h2>
+        <div className={styles.addOptions}>
+          <div className={`card ${styles.addOption}`}>
+            <span className={styles.addIcon} aria-hidden="true">🔗</span>
+            <h3>From a website</h3>
+            <p>Paste the link and we'll fill in what we can.</p>
+            <Link to="/add?type=url" className="btn btn-primary">Add from a website</Link>
           </div>
-          <div className={styles.addDivider}></div>
-          <div className={styles.addOption}>
-            <span className={styles.addOptionIcon}>📝</span>
-            <h3>Add a Family Recipe</h3>
-            <p>Write down Grandma's secrets before they're forgotten</p>
-            <Link to="/add?type=manual" className={styles.addOptionBtn}>Write Recipe</Link>
+          <div className={`card ${styles.addOption}`}>
+            <span className={styles.addIcon} aria-hidden="true">📝</span>
+            <h3>A family recipe</h3>
+            <p>Type it in just as it's written on the card.</p>
+            <Link to="/add?type=manual" className="btn btn-primary">Write a recipe</Link>
           </div>
         </div>
       </section>
-    </div>
+
+      <section className={`container ${styles.section}`}>
+        <div className={`card ${styles.backup}`}>
+          <div>
+            <h2 className={styles.backupTitle}>Keep your recipes safe</h2>
+            <p>
+              {unsaved > 0
+                ? `You have ${countOf(unsaved, 'recipe')} without a backup copy.`
+                : 'Recipes are kept only on this device. A backup copy protects them.'}
+            </p>
+          </div>
+          <Link to="/backup" className="btn btn-light">{unsaved > 0 ? 'Save a backup' : 'Backups'}</Link>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function CategoryRow({ to, emoji, name, description, count }) {
+  return (
+    <Link to={to} className={styles.categoryRow}>
+      <span className={styles.categoryEmoji} aria-hidden="true">{emoji}</span>
+      <span className={styles.categoryInfo}>
+        <span className={styles.categoryName}>{name}</span>
+        <span className={styles.categoryDesc}>{description}</span>
+      </span>
+      <span className={styles.recipeCount}>{countOf(count, 'recipe')}</span>
+      <span className={styles.arrow} aria-hidden="true">›</span>
+    </Link>
   )
 }
