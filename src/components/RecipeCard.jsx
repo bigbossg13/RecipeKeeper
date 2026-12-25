@@ -1,29 +1,41 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CATEGORY_META, TYPE_EMOJI } from '../data/sampleRecipes'
 import styles from './RecipeCard.module.css'
 
-export default function RecipeCard({ recipe }) {
+export default function RecipeCard({ recipe, headingLevel: Heading = 'h2', showCategory = false }) {
+  const [brokenImage, setBrokenImage] = useState('')
+  const hasPhoto = recipe.image && recipe.image !== brokenImage
+  const meal = CATEGORY_META[recipe.category]
+  const badges = [showCategory && meal.label, recipe.cuisine, recipe.type].filter(b => b && b !== 'Other')
+
   return (
     <Link to={`/recipe/${recipe.id}`} className={styles.card}>
       <div className={styles.imageArea}>
-        {recipe.image ? (
-          <img src={recipe.image} alt={recipe.title} className={styles.image} />
+        {hasPhoto ? (
+          <img
+            src={recipe.image}
+            alt=""
+            loading="lazy"
+            className={styles.image}
+            onError={() => setBrokenImage(recipe.image)}
+          />
         ) : (
-          <div className={styles.placeholder}>
-            <span className={styles.placeholderEmoji}>🍽️</span>
-          </div>
+          <span className={styles.placeholder} aria-hidden="true">
+            {TYPE_EMOJI[recipe.type] || meal.emoji}
+          </span>
         )}
-        <div className={styles.sourceTag}>
-          {recipe.source === 'manual' ? '📝 Family' : '🔗 Web'}
-        </div>
       </div>
 
       <div className={styles.content}>
-        <h3 className={styles.title}>{recipe.title}</h3>
-        <p className={styles.description}>{recipe.description}</p>
-        <div className={styles.meta}>
-          <span className={styles.badge}>{recipe.cuisine}</span>
-          <span className={styles.badge}>{recipe.type}</span>
-        </div>
+        <Heading className={styles.title}>{recipe.title}</Heading>
+        {recipe.description && <p className={styles.description}>{recipe.description}</p>}
+        <p className={styles.source}>{recipe.source === 'manual' ? 'Family recipe' : 'From the web'}</p>
+        {badges.length > 0 && (
+          <div className={styles.meta}>
+            {badges.map(b => <span key={b} className={styles.badge}>{b}</span>)}
+          </div>
+        )}
       </div>
     </Link>
   )

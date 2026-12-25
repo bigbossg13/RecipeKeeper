@@ -1,33 +1,31 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { CATEGORIES, CATEGORY_META } from '../data/sampleRecipes'
 import styles from './Nav.module.css'
 
 export default function Nav() {
-  const location = useLocation()
-
   return (
-    <nav className={styles.nav}>
-      <Link to="/" className={styles.logo}>
-        <span className={styles.logoIcon}>🍊</span>
-        <span className={styles.logoText}>RecipeKeeper</span>
-      </Link>
+    <header className={styles.bar}>
+      <nav className={`container ${styles.nav}`} aria-label="Main">
+        <Link to="/" className={styles.logo}>
+          <span className={styles.logoIcon} aria-hidden="true">🍊</span>
+          RecipeKeeper
+        </Link>
 
-      <div className={styles.categories}>
-        {CATEGORIES.map(cat => (
-          <Link
-            key={cat}
-            to={`/category/${cat}`}
-            className={`${styles.catLink} ${location.pathname === `/category/${cat}` ? styles.active : ''}`}
-          >
-            <span className={styles.catEmoji}>{CATEGORY_META[cat].emoji}</span>
-            <span>{CATEGORY_META[cat].label}</span>
-          </Link>
-        ))}
-      </div>
+        <div className={styles.categories}>
+          {CATEGORIES.map(cat => (
+            <NavLink
+              key={cat}
+              to={`/category/${cat}`}
+              className={({ isActive }) => `${styles.catLink} ${isActive ? styles.active : ''}`}
+            >
+              <span className={styles.catEmoji} aria-hidden="true">{CATEGORY_META[cat].emoji}</span>
+              {CATEGORY_META[cat].label}
+            </NavLink>
+          ))}
+        </div>
 
-      <Link to="/add" className={styles.addBtn}>
-        + Add Recipe
-      </Link>
-    </nav>
+        <Link to="/add" className={styles.addBtn}>+ Add Recipe</Link>
+      </nav>
+    </header>
   )
 }

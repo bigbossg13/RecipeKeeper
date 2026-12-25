@@ -1,0 +1,99 @@
+.form {
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  padding-bottom: 5rem;
+}
+
+.fields { display: flex; flex-direction: column; gap: 1.4rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.field label { font-weight: 700; }
+.optional { font-weight: 400; color: var(--text-soft); }
+.hint { color: var(--text-soft); }
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.9rem;
+  background: white;
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+}
+.field textarea { resize: vertical; line-height: 1.7; }
+.field [aria-invalid] { border-color: var(--danger); background: #fef2f2; }
+
+.error { color: var(--danger); font-weight: 600; }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: end; }
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--orange-100);
+  border-radius: 14px;
+  font-weight: 500;
+}
+
+.modes { border: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.modes legend { font-weight: 700; margin-bottom: 0.5rem; }
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 60px;
+  padding: 0.6rem 1rem;
+  background: white;
+  border: 2px solid var(--field-border);
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mode:hover { background: var(--orange-50); }
+.mode input { width: 22px; height: 22px; accent-color: var(--orange-700); flex-shrink: 0; }
+.mode:has(input:checked) { background: var(--orange-100); border-color: var(--orange-700); }
+
+.urlRow { display: flex; gap: 0.6rem; }
+.urlRow input { flex: 1; min-width: 0; }
+.urlRow button { flex-shrink: 0; min-width: 10.5rem; }
+
+.lookup {
+  margin-top: 0.9rem;
+  padding: 0.75rem 1rem;
+  background: var(--orange-50);
+  border-left: 4px solid var(--orange-700);
+  border-radius: 6px;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--orange-800);
+  font-weight: 700;
+  cursor: pointer;
+}
+.more summary::before { content: '▸'; margin-right: 0.5rem; }
+.more[open] summary::before { content: '▾'; }
+.more summary::-webkit-details-marker { display: none; }
+.more[open] summary { margin-bottom: 0.75rem; }
+
+.submitRow { display: flex; justify-content: flex-end; gap: 0.75rem; }
+.submitRow > * { min-width: 9rem; min-height: 54px; }
+
+@media (max-width: 640px) {
+  .form { gap: 1rem; padding-top: 1rem; }
+  .row3 { grid-template-columns: 1fr; gap: 1.4rem; }
+  .urlRow { flex-direction: column; }
+  .submitRow { flex-direction: column-reverse; }
+}
+@media (max-width: 480px) {
+  .modes { grid-template-columns: 1fr; }
+}
