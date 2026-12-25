@@ -29,7 +29,7 @@ test('links: forgiving about https, strict about what is a web link', () => {
 
 test('unreadable storage is set aside, not overwritten', () => {
   store.set('recipekeeper_recipes', '{broken')
-  assert.equal(loadRecipes(), SAMPLE_RECIPES)
+  assert.deepEqual(loadRecipes().map(r => r.id), SAMPLE_RECIPES.map(r => r.id))
   assert.equal(store.get('recipekeeper_recipes_damaged'), '{broken')
   store.clear()
 })
@@ -53,10 +53,18 @@ test('backup files are checked before use', () => {
   assert.equal(readBackup('hello'), null)
   assert.equal(readBackup('{"recipes":[]}'), null)
   assert.equal(readBackup('null'), null)
-  const [recipe] = readBackup(JSON.stringify({ recipes: [{ id: 1, title: 'X', url: 'javascript:alert(1)', category: 'nope' }, null, {}] }))
+  const photo = 'data:image/jpeg;base64,AAAA'
+  const { recipes: [recipe], photos } = readBackup(JSON.stringify({
+    recipes: [{ id: 1, title: 'X', url: 'javascript:alert(1)', category: 'nope', photos: ['p1', '../x', 7] }, null, {}],
+    photos: { p1: photo, p2: 'data:text/html;base64,AAAA', '../x': photo },
+  }))
+  assert.deepEqual(photos, [['p1', photo]])
+  assert.deepEqual(recipe.photos, ['p1'])
   assert.equal(recipe.url, '')
   assert.equal(recipe.category, 'dinner')
   assert.deepEqual(recipe.ingredients, [])
+  // Backups made before photos existed.
+  assert.deepEqual(readBackup('[{"id":"a","title":"Old"}]').photos, [])
 })
 
 test('only your own recipes count as needing a backup', () => {

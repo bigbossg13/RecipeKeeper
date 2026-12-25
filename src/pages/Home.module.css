@@ -30,6 +30,9 @@
 .section:last-child { padding-bottom: 3.5rem; }
 .sectionTitle { font-size: 1.7rem; color: var(--orange-800); margin-bottom: 1rem; }
 
+.favorites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.moreFavorites { margin-top: 1rem; }
+
 .categoryList { display: flex; flex-direction: column; gap: 0.7rem; }
 
 .categoryRow {
@@ -71,6 +74,7 @@
 
 @media (max-width: 760px) {
   .heroDecor { display: none; }
+  .favorites { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .hero { padding: 1.5rem 0; }

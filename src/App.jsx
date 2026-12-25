@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Link, Route, Routes, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import Nav from './components/Nav'
 import Home from './pages/Home'
 import RecipeListPage from './pages/RecipeListPage'
@@ -7,6 +7,9 @@ import RecipePage from './pages/RecipePage'
 import AddRecipePage from './pages/AddRecipePage'
 import EditRecipePage from './pages/EditRecipePage'
 import BackupPage from './pages/BackupPage'
+import CookPage from './pages/CookPage'
+import JoinPage from './pages/JoinPage'
+import ShoppingPage from './pages/ShoppingPage'
 import { usePageChange } from './hooks/usePageChange'
 import { usePageTitle } from './hooks/usePageTitle'
 import { CATEGORY_META } from './data/sampleRecipes'
@@ -28,6 +31,16 @@ function EditRoute() {
   return <EditRecipePage key={id} id={id} />
 }
 
+function CookRoute() {
+  const { id } = useParams()
+  return <CookPage key={id} id={id} />
+}
+
+function JoinRoute() {
+  const { code } = useParams()
+  return <JoinPage key={code} code={code} />
+}
+
 function NotFound() {
   usePageTitle('Page not found')
   return (
@@ -42,13 +55,15 @@ function NotFound() {
 export default function App() {
   const mainRef = useRef(null)
   usePageChange(mainRef)
+  // The cooking view uses the whole screen.
+  const isCooking = useLocation().pathname.startsWith('/cook/')
 
   return (
     <>
       <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>
         Skip to main content
       </button>
-      <Nav />
+      {!isCooking && <Nav />}
       <main ref={mainRef} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -57,6 +72,9 @@ export default function App() {
           <Route path="/recipe/:id" element={<RecipeRoute />} />
           <Route path="/add" element={<AddRecipePage />} />
           <Route path="/edit/:id" element={<EditRoute />} />
+          <Route path="/cook/:id" element={<CookRoute />} />
+          <Route path="/shopping" element={<ShoppingPage />} />
+          <Route path="/join/:code" element={<JoinRoute />} />
           <Route path="/backup" element={<BackupPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

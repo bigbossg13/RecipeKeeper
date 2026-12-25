@@ -4,7 +4,7 @@
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 2.5rem;
+  gap: 1.75rem 2.5rem;
   align-items: start;
   padding-top: 1.75rem;
   padding-bottom: 4rem;
@@ -14,6 +14,32 @@
 .image { width: 100%; max-height: 400px; object-fit: cover; border-radius: 16px; }
 .description { font-size: 1.1rem; color: var(--text-soft); }
 .original { align-self: flex-start; }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.heart { color: var(--danger); font-size: 1.4rem; line-height: 1; }
+.actions [aria-pressed='true'] { background: var(--orange-100); border-color: var(--orange-700); }
+.printPhotos { display: none; }
+
+.amounts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.5rem; border: none; }
+.amounts legend { margin-bottom: 0.4rem; font-weight: 700; }
+.amounts label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1rem 0 0.8rem;
+  background: white;
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.amounts label:has(input:checked) { background: var(--orange-100); border-color: var(--orange-700); }
+.amounts input { width: 20px; height: 20px; accent-color: var(--orange-700); }
+.amountNote { font-weight: 500; }
+.amountNote:empty { display: none; }
+
+.addToList { position: sticky; bottom: 0; }
+
 .inlineLink { color: var(--orange-800); font-weight: 600; }
 
 .sectionHead {
@@ -36,22 +62,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-
-.ingredients { list-style: none; margin: 0 -0.5rem; }
-.ingredient {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  min-height: 48px;
-  padding: 0.35rem 0.5rem;
-  border-radius: 10px;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.ingredient:hover { background: var(--orange-100); }
-.ingredient input { width: 26px; height: 26px; flex-shrink: 0; accent-color: var(--orange-700); cursor: pointer; }
-.ingredient span { min-width: 0; overflow-wrap: anywhere; }
-.ingredient input:checked + span { text-decoration: line-through; color: var(--text-soft); }
 
 .steps { list-style: none; counter-reset: step; }
 .steps li {
@@ -88,4 +98,23 @@
 
 @media (max-width: 860px) {
   .body { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 1.25rem; padding-bottom: 3rem; }
+}
+
+@media (max-width: 640px) {
+  .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .actions > * { padding: 0.6rem 0.5rem; }
+  .actions button > span:not(.heart) { display: none; }
+  .actions > a { grid-column: 1 / -1; min-height: 58px; font-size: 1.15rem; }
+  .amounts { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+@media print {
+  .body { display: block; padding-top: 0.5rem; padding-bottom: 0; }
+  .main { gap: 1rem; }
+  .sectionHead { min-height: 0; border-color: #999; }
+  .clear { display: none; }
+  .steps li { break-inside: avoid; margin-bottom: 0.6rem; }
+  .steps li::before { background: none; border: 1.5px solid black; color: black; }
+  .printPhotos { display: block; }
+  .printPhotos img { display: block; max-width: 100%; max-height: 22cm; margin: 0.5rem auto; break-inside: avoid; }
 }

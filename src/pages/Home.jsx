@@ -1,18 +1,25 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CATEGORIES, CATEGORY_META } from '../data/sampleRecipes'
+import RecipeCard from '../components/RecipeCard'
+import { useFamily } from '../hooks/useFamily'
 import { useRecipes } from '../hooks/useRecipes'
 import { usePageTitle } from '../hooks/usePageTitle'
-import { countOf } from '../lib/recipeText'
+import { useShopping } from '../hooks/useShopping'
+import { countOf, formatWhen } from '../lib/recipeText'
 import { lastBackupDate, recipesNotBackedUp } from '../lib/storage'
 import styles from './Home.module.css'
 
 export default function Home() {
   const { recipes } = useRecipes()
+  const { items } = useShopping()
+  const family = useFamily()
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   usePageTitle('')
 
+  const favorites = recipes.filter(r => r.favorite).sort((a, b) => a.title.localeCompare(b.title))
+  const toBuy = items.filter(i => !i.done).length
   const unsaved = recipesNotBackedUp(recipes, lastBackupDate()).length
 
   function handleSearch(e) {
@@ -48,6 +55,20 @@ export default function Home() {
         </div>
       </div>
 
+      {favorites.length > 0 && (
+        <section className={`container ${styles.section}`}>
+          <h2 className={styles.sectionTitle}>Favorites</h2>
+          <div className={styles.favorites}>
+            {favorites.slice(0, 3).map(r => <RecipeCard key={r.id} recipe={r} headingLevel="h3" showCategory />)}
+          </div>
+          {favorites.length > 3 && (
+            <Link to="/recipes?favorites=1" className={`btn btn-light ${styles.moreFavorites}`}>
+              See all {favorites.length} favorites
+            </Link>
+          )}
+        </section>
+      )}
+
       <section className={`container ${styles.section}`}>
         <h2 className={styles.sectionTitle}>Your recipes</h2>
         <div className={styles.categoryList}>
@@ -62,6 +83,7 @@ export default function Home() {
             />
           ))}
           <CategoryRow to="/recipes" emoji="📖" name="All Recipes" description="Everything in one list" count={recipes.length} />
+          <CategoryRow to="/shopping" emoji="🛒" name="Shopping List" description="What you need from the store" count={toBuy} unit="thing" />
         </div>
       </section>
 
@@ -77,7 +99,7 @@ export default function Home() {
           <div className={`card ${styles.addOption}`}>
             <span className={styles.addIcon} aria-hidden="true">📝</span>
             <h3>A family recipe</h3>
-            <p>Type it in just as it's written on the card.</p>
+            <p>Take a photo of the card, or type it in.</p>
             <Link to="/add?type=manual" className="btn btn-primary">Write a recipe</Link>
           </div>
         </div>
@@ -88,19 +110,21 @@ export default function Home() {
           <div>
             <h2 className={styles.backupTitle}>Keep your recipes safe</h2>
             <p>
-              {unsaved > 0
+              {family.code
+                ? family.lastSaved ? `Saved online ${formatWhen(family.lastSaved)}.` : 'Saving online…'
+                : unsaved > 0
                 ? `You have ${countOf(unsaved, 'recipe')} without a backup copy.`
                 : 'Recipes are kept only on this device. A backup copy protects them.'}
             </p>
           </div>
-          <Link to="/backup" className="btn btn-light">{unsaved > 0 ? 'Save a backup' : 'Backups'}</Link>
+          <Link to="/backup" className="btn btn-light">{!family.code && unsaved > 0 ? 'Save a backup' : 'Backups'}</Link>
         </div>
       </section>
     </>
   )
 }
 
-function CategoryRow({ to, emoji, name, description, count }) {
+function CategoryRow({ to, emoji, name, description, count, unit = 'recipe' }) {
   return (
     <Link to={to} className={styles.categoryRow}>
       <span className={styles.categoryEmoji} aria-hidden="true">{emoji}</span>
@@ -108,7 +132,7 @@ function CategoryRow({ to, emoji, name, description, count }) {
         <span className={styles.categoryName}>{name}</span>
         <span className={styles.categoryDesc}>{description}</span>
       </span>
-      <span className={styles.recipeCount}>{countOf(count, 'recipe')}</span>
+      <span className={styles.recipeCount}>{countOf(count, unit)}</span>
       <span className={styles.arrow} aria-hidden="true">›</span>
     </Link>
   )

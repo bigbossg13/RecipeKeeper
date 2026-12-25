@@ -1,0 +1,27 @@
+.body {
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 1.75rem;
+  padding-bottom: 5rem;
+}
+.add label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.addRow { display: flex; gap: 0.6rem; }
+.addRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 0.9rem;
+  background: white;
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+}
+.groupTitle {
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 2px solid var(--orange-200);
+  font-size: 1.3rem;
+  color: var(--orange-800);
+  overflow-wrap: anywhere;
+}

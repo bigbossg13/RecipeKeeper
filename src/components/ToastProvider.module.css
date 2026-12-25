@@ -37,3 +37,7 @@
 .action { background: var(--orange-200); color: var(--orange-900); }
 .close { background: transparent; color: white; text-decoration: underline; }
 .toast button:focus-visible { outline-color: white; }
+
+@media print {
+  .region { display: none; }
+}

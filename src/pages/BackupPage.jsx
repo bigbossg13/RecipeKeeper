@@ -1,34 +1,48 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import FamilyCard from '../components/FamilyCard'
+import { useFamily } from '../hooks/useFamily'
 import { useRecipes } from '../hooks/useRecipes'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { countOf, formatDate } from '../lib/recipeText'
+import { putPhoto } from '../lib/photos'
 import { downloadBackup, lastBackupDate, readBackup } from '../lib/storage'
 import styles from './BackupPage.module.css'
 
 export default function BackupPage() {
   const { recipes, restoreBackup } = useRecipes()
+  const { available, code } = useFamily()
   const [lastBackup, setLastBackup] = useState(lastBackupDate)
   const [saveMessage, setSaveMessage] = useState('')
   const [restoreMessage, setRestoreMessage] = useState('')
   const fileInput = useRef(null)
   usePageTitle('Backups')
 
-  function handleDownload() {
-    setLastBackup(downloadBackup(recipes))
-    setSaveMessage(`Done. Look in your Downloads for a file starting with “my-recipes”. It holds ${countOf(recipes.length, 'recipe')}.`)
+  async function handleDownload() {
+    const { savedAt, missing } = await downloadBackup(recipes)
+    setLastBackup(savedAt)
+    setSaveMessage(
+      `Done. Look in your Downloads for a file starting with “my-recipes”. It holds ${countOf(recipes.length, 'recipe')}.`
+      + (missing ? ` ${countOf(missing, 'photo')} couldn't be included.` : ''),
+    )
   }
 
   async function handleFile(e) {
     const file = e.target.files[0]
     e.target.value = '' // lets the same file be chosen again
     if (!file) return
-    const incoming = readBackup(await file.text().catch(() => ''))
-    if (!incoming) {
+    const backup = readBackup(await file.text().catch(() => ''))
+    if (!backup) {
       setRestoreMessage("That file isn't a recipe backup. Look for one starting with “my-recipes”.")
       return
     }
-    const result = restoreBackup(incoming)
+    try {
+      for (const [id, image] of backup.photos) await putPhoto(id, image)
+    } catch {
+      setRestoreMessage("The photos couldn't be saved because this device's storage is full or turned off. Nothing was changed.")
+      return
+    }
+    const result = restoreBackup(backup.recipes)
     if (!result) {
       setRestoreMessage("The recipes couldn't be saved because this browser's storage is full or turned off. Nothing was changed.")
     } else if (result.added || result.updated) {
@@ -53,9 +67,12 @@ export default function BackupPage() {
 
       <div className={`container ${styles.body}`}>
         <p>
-          Your recipes are kept only in this browser, on this device. If it's cleared or lost, they go with it.
-          A backup is a copy you can keep somewhere else.
+          {code
+            ? 'Your recipes are saved online as well as on this device. You can still keep a copy in a file if you like.'
+            : "Your recipes are kept only in this browser, on this device. If it's cleared or lost, they go with it. A backup is a copy you can keep somewhere else."}
         </p>
+
+        {available && <FamilyCard />}
 
         <section className={`card ${styles.section}`}>
           <h2>Save a backup</h2>

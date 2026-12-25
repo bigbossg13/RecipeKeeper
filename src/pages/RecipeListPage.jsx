@@ -51,15 +51,16 @@ export default function RecipeListPage({ category }) {
   const sortBy = SORTERS[params.get('sort')] ? params.get('sort') : 'newest'
   const cuisine = params.get('cuisine') || ''
   const type = params.get('type') || ''
+  const onlyFavorites = params.get('favorites') === '1'
   const words = search.toLowerCase().split(/\s+/).filter(Boolean)
 
   const inCategory = category ? recipes.filter(r => r.category === category) : recipes
   const shown = inCategory
-    .filter(r => matches(r, words) && (!cuisine || r.cuisine === cuisine) && (!type || r.type === type))
+    .filter(r => matches(r, words) && (!cuisine || r.cuisine === cuisine) && (!type || r.type === type) && (!onlyFavorites || r.favorite))
     .sort(SORTERS[sortBy])
   const cuisines = optionsFor(inCategory, 'cuisine')
   const types = optionsFor(inCategory, 'type')
-  const isFiltered = Boolean(words.length || cuisine || type)
+  const isFiltered = Boolean(words.length || cuisine || type || onlyFavorites)
   const matchesElsewhere = category && words.length
     ? recipes.filter(r => r.category !== category && matches(r, words)).length
     : 0
@@ -124,6 +125,12 @@ export default function RecipeListPage({ category }) {
             )}
             {(types.length > 1 || type) && (
               <Filter id="list-type" label="Type of dish" all="All types" options={types} value={type} onChange={v => setParam('type', v)} />
+            )}
+            {(inCategory.some(r => r.favorite) || onlyFavorites) && (
+              <label className={styles.favorites}>
+                <input type="checkbox" checked={onlyFavorites} onChange={e => setParam('favorites', e.target.checked ? '1' : '')} />
+                Only favorites
+              </label>
             )}
           </div>
         )}

@@ -150,6 +150,35 @@ main:focus { outline: none; }
 }
 .skip-link:focus { top: 0; }
 
+.button-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* Things to tick off: ingredients and shopping. */
+.check-list { list-style: none; margin: 0 -0.5rem; }
+.check-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 48px;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.check-list label:hover { background: var(--orange-100); }
+.check-list input { width: 26px; height: 26px; flex-shrink: 0; accent-color: var(--orange-700); cursor: pointer; }
+.check-list span { min-width: 0; overflow-wrap: anywhere; }
+.check-list input:checked + span { text-decoration: line-through; color: var(--text-soft); }
+/* Here a tick means "I need this", so nothing is crossed out. */
+.choose-list input:checked + span { text-decoration: none; color: inherit; font-weight: 600; }
+
+.text-preview {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+  resize: vertical;
+}
+
 @media (max-width: 640px) {
   .banner { padding: 0.75rem 0 1.25rem; }
   .banner h1 { font-size: 1.6rem; }
@@ -161,4 +190,19 @@ main:focus { outline: none; }
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Prints just the recipe or list, in large black type. */
+@page { margin: 1.5cm; }
+
+@media print {
+  html { font-size: 15pt; }
+  body, .banner { background: none; color: black; }
+  .no-print, .back-link, .skip-link, .banner .btn, header, dialog { display: none !important; }
+  .banner { padding: 0; }
+  .container { max-width: none; padding-left: 0; padding-right: 0; }
+  h1, h2, h3 { color: black !important; break-after: avoid; }
+  .check-list label { min-height: 0; padding: 0.15rem 0.5rem; break-inside: avoid; }
+  .check-list input { width: 16px; height: 16px; }
+  .check-list input:checked + span { text-decoration: none; color: black; }
 }
