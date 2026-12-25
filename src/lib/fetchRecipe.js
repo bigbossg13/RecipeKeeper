@@ -109,9 +109,10 @@ async function askHelper(url) {
     body: JSON.stringify({ url: url.replace(/^http:/, 'https:') }),
     signal: AbortSignal.timeout(12000),
   })
-  if (!res.ok) return {}
+  // 422 means the helper is working but the website refused it.
+  if (!res.ok) return { answered: res.status === 422 }
   const found = await res.json()
-  return { page: readPage(found), recipe: readRecipeData(found.ld) }
+  return { answered: true, page: readPage(found), recipe: readRecipeData(found.ld) }
 }
 
 async function askMicrolink(url, withRecipe) {
@@ -142,7 +143,8 @@ async function askAllOrigins(url) {
 
 const EMPTY = { title: '', description: '', image: '', ingredients: [], steps: [], category: '', cuisine: '', type: '' }
 
-// Never throws. `limited` means the free service's daily allowance has been used up.
+// Never throws. `limited` means trying tomorrow could help: our helper couldn't be reached and
+// the free service's daily allowance is used up.
 export async function fetchRecipe(url) {
   const own = await askHelper(url).catch(() => ({}))
   if (own.recipe?.ingredients.length) return merge(own.page, own.recipe, false)
@@ -155,7 +157,7 @@ export async function fetchRecipe(url) {
     askAllOrigins(url).catch(() => null),
     free.limited && !page ? askMicrolink(url, false).catch(() => ({})) : {},
   ])
-  return merge(page || basics.page, recipe || own.recipe || free.recipe, Boolean(free.limited))
+  return merge(page || basics.page, recipe || own.recipe || free.recipe, Boolean(free.limited && !own.answered))
 }
 
 function merge(page, recipe, limited) {

@@ -6,18 +6,21 @@ A place to keep recipes from the web and from the family, sorted into breakfast,
 
 Recipes are stored in the browser they were added in. Use **Keep your recipes safe** on the home page to save a backup file, or to bring recipes to another device.
 
-## Turn on the link reader
+## The link reader
 
-"From a website" works best with a small helper on Supabase. Without it, the site uses free services that allow only a few lookups a day.
+"From a website" uses a small helper, [`supabase/functions/fetch-recipe/index.ts`](supabase/functions/fetch-recipe/index.ts), running as a Supabase Edge Function. Its address is in [`src/config.js`](src/config.js).
 
-1. In the [Supabase dashboard](https://supabase.com/dashboard), create a project called `RecipeKeeper` on the free plan. It needs no tables: recipes stay in the browser.
-2. Go to **Edge Functions > Deploy a new function > Via Editor**.
-3. Name it exactly `fetch-recipe`, replace the sample code with all of [`supabase/functions/fetch-recipe/index.ts`](supabase/functions/fetch-recipe/index.ts), and click **Deploy function**.
-4. In the function's settings, turn **off** "Verify JWT with legacy secret" (it may be called "Enforce JWT verification") and save.
-5. Check it: opening `https://YOUR-PROJECT.supabase.co/functions/v1/fetch-recipe` in a browser should show `{"error":"Use POST."}`.
-6. Put that address in [`src/config.js`](src/config.js) as `FETCH_RECIPE_URL`.
+It shares a Supabase project with another app. If that project is paused or deleted, the helper stops, and the site falls back to free services that allow only a few lookups a day. Free projects can pause when they aren't used; open the [Supabase dashboard](https://supabase.com/dashboard) and restore the project to wake it.
 
-Some websites, including AllRecipes, refuse to be read automatically. For those, copy the ingredients and steps and paste them in. Free Supabase projects pause after about a week without use; open the dashboard and click **Restore** to wake one. The site keeps working in the meantime, using the free services.
+Some websites, including AllRecipes, refuse to be read automatically. For those, copy the ingredients and steps and paste them in.
+
+To update the helper, or move it to another project:
+
+1. In the project, go to **Edge Functions**. Open `fetch-recipe`, or choose **Deploy a new function > Via Editor** and name it exactly `fetch-recipe`.
+2. Replace the code with all of `supabase/functions/fetch-recipe/index.ts` and deploy it.
+3. In the function's settings, make sure "Verify JWT with legacy secret" (it may be called "Enforce JWT verification") is **off**.
+4. Check it: opening the function's address in a browser should show `{"error":"Use POST."}`.
+5. If the address changed, update `FETCH_RECIPE_URL` in `src/config.js`.
 
 ## Working on it
 

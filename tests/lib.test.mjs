@@ -9,6 +9,7 @@ globalThis.localStorage = {
 }
 const { splitIngredients, splitSteps, normalizeUrl } = await import('../src/lib/recipeText.js')
 const { loadRecipes, mergeBackup, readBackup, recipesNotBackedUp } = await import('../src/lib/storage.js')
+const { fetchRecipe } = await import('../src/lib/fetchRecipe.js')
 const { SAMPLE_RECIPES } = await import('../src/data/sampleRecipes.js')
 
 test('ingredients: one per line, bullets removed, amounts kept', () => {
@@ -63,4 +64,19 @@ test('only your own recipes count as needing a backup', () => {
   const mine = { id: 'm', title: 'Mine', createdAt: '2026-06-15' }
   assert.equal(recipesNotBackedUp([mine], '').length, 1)
   assert.equal(recipesNotBackedUp([mine], '2026-07-01T00:00:00Z').length, 0)
+})
+
+test('only blames the daily limit when our own helper is unreachable', async t => {
+  const realFetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = realFetch })
+  const withHelperStatus = status => {
+    // No title: cleaning text needs the browser's DOMParser, which Node doesn't have.
+    globalThis.fetch = async url => new Response('{"ld":[]}', {
+      status: String(url).includes('/fetch-recipe') ? status : String(url).includes('microlink') ? 429 : 522,
+    })
+    return fetchRecipe('https://example.com/r')
+  }
+  assert.equal((await withHelperStatus(422)).limited, false)
+  assert.equal((await withHelperStatus(200)).limited, false)
+  assert.equal((await withHelperStatus(503)).limited, true)
 })
