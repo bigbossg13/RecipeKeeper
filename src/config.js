@@ -6,6 +6,5 @@ const SUPABASE_FUNCTIONS = 'https://lwubsoddlmslmcxuobii.supabase.co/functions/v
 // free services instead, which only allow a few lookups a day.
 export const FETCH_RECIPE_URL = `${SUPABASE_FUNCTIONS}/fetch-recipe`
 
-// Online saving (see README). While this is empty, the site doesn't mention it.
-// Once it's set up: `${SUPABASE_FUNCTIONS}/family-recipes`
-export const FAMILY_RECIPES_URL = ''
+// Online saving for a family (see README). If this is empty, the site doesn't mention it.
+export const FAMILY_RECIPES_URL = `${SUPABASE_FUNCTIONS}/family-recipes`
