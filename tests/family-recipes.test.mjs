@@ -8,8 +8,11 @@ const url = process.env.FAMILY_URL
 const [code, otherCode] = (process.env.FAMILY_CODES || '').split(',')
 const options = { skip: !url || !otherCode }
 
+// Each run counts as a new visitor, so running it often doesn't reach the limit.
+const headers = { 'x-forwarded-for': crypto.randomUUID() }
+
 const ask = async (action, body = {}, as = code) => {
-  const res = await fetch(url, { method: 'POST', body: JSON.stringify({ action, code: as, ...body }) })
+  const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ action, code: as, ...body }) })
   return { status: res.status, ...await res.json() }
 }
 const id = () => crypto.randomUUID()
@@ -25,17 +28,24 @@ const everything = async as => {
   return rows
 }
 
+// Where the list ends now, so a test only sees its own changes.
+const latest = async () => {
+  let res = { cursor: 0, more: true }
+  while (res.more) res = await ask('sync', { cursor: res.cursor, changes: [] })
+  return res.cursor
+}
+
 test('needs a real family code', options, async () => {
   for (const bad of ['', 'ABC', 'A'.repeat(16), null, { $ne: 1 }, "' or 1=1 --"]) {
     assert.equal((await ask('sync', { changes: [] }, bad)).status, 401)
   }
-  assert.equal((await fetch(url)).status, 405)
+  assert.equal((await fetch(url, { headers })).status, 405)
   assert.equal((await ask('constructor')).status, 400)
 })
 
 test('a recipe reaches another device, and the newest version wins', options, async () => {
   const a = id()
-  const first = await ask('sync', { cursor: 0, changes: [recipe(a, 'Fudge "½" 🍫', '2026-01-02')] })
+  const first = await ask('sync', { cursor: await latest(), changes: [recipe(a, 'Fudge "½" 🍫', '2026-01-02')] })
   assert.deepEqual(first.accepted, [a])
   assert.equal((await everything()).get(a).data.title, 'Fudge "½" 🍫')
 
@@ -105,4 +115,10 @@ test('refuses recipes it cannot store safely', options, async () => {
   assert.equal((await ask('sync', { changes: [{ id: '../x', stamp: '1' }] })).status, 400)
   assert.equal((await ask('sync', { changes: [recipe(id(), 'x'.repeat(100_001), '1')] })).status, 413)
   assert.equal((await ask('sync', { changes: Array.from({ length: 101 }, () => recipe(id(), 'x', '1')) })).status, 413)
+})
+
+test('one visitor cannot flood it', options, async () => {
+  const flood = { method: 'POST', headers: { 'x-forwarded-for': crypto.randomUUID() }, body: '{}' }
+  const statuses = await Promise.all(Array.from({ length: 260 }, () => fetch(url, flood).then(res => res.status)))
+  assert.equal(statuses.filter(s => s === 429).length, 20)
 })
